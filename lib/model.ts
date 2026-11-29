@@ -22,7 +22,7 @@ export const MODEL: Constants = {
   breadth_bonus: 0.035, breadth_cap: 6, unknown_age_days: 300,
   early_rows: 160, live_rows: 24,
 };
-export const VERSION = 'radar-2 · patient-flow';
+export const VERSION = 'radar-3 · patient-flow';
 
 export interface BoardRow {
   rank: number; slug: string; name: string; category: string | null; chains: string[];
@@ -39,8 +39,9 @@ export interface RadarRow {
   rank: number; slug: string; name: string; category: string | null;
   chains: string[]; tvl_usd: number; change_7d: number | null;
   age_days: number | null; implied_value_usd: number;
-  growth_factor: number; patience_factor: number; rarity_factor: number;
-  watchlisted: boolean;
+  growth_pct: number; growth_factor: number; patience_factor: number;
+  breadth_factor: number; rarity_factor: number;
+  watchlisted: boolean; above_floor: boolean;
 }
 export interface LiveRow {
   slug: string; name: string; category: string | null; chains: string[];
@@ -49,7 +50,8 @@ export interface LiveRow {
 export interface RadarData {
   as_of: string; source: string; floor_usd: number; version: string;
   model: Constants; rows: RadarRow[]; live: LiveRow[];
-  watchlist_size: number; board_size: number; early_size: number;
+  watchlist_size: number; watchlist_covered: number; above_floor_extra: number;
+  board_size: number; early_size: number;
   category_count: number; top_growth: number; median_tvl: number;
 }
 
@@ -123,7 +125,7 @@ function bySlug(list: Protocol[]): Map<string, Protocol> {
 /** Six concrete steps. Capital, cadence and hold window derive from the protocol's own record. */
 export function farmSteps(p: Protocol, age: number | null): string[] {
   const chain = p.chains[0] ?? 'its main chain';
-  const capital = p.tvl_usd >= 5e9 ? 250 : p.tvl_usd >= 1e9 ? 150 : p.tvl_usd >= 1e8 ? 100 : 50;
+  const capital = clamp(Math.round(40 + 26 * Math.log10(Math.max(1, p.tvl_usd) / 1e6 + 1)), 50, 400);
   const hold = age === null ? 45 : age < 180 ? 75 : age < 730 ? 60 : 45;
   const category = (p.category ?? '').toLowerCase();
   let action: string;
@@ -202,15 +204,19 @@ export function buildRadar(snapshot: Snapshot, c: Constants = MODEL): { board: B
   const rows: RadarRow[] = board.map((r) => ({
     rank: r.rank, slug: r.slug, name: r.name, category: r.category, chains: r.chains,
     tvl_usd: r.tvl_usd, change_7d: r.change_7d, age_days: r.model.age_days,
-    implied_value_usd: r.implied_value_usd, growth_factor: r.model.growth_factor,
-    patience_factor: r.model.patience_factor, rarity_factor: r.model.rarity_factor,
-    watchlisted: watch.has(r.slug),
+    implied_value_usd: r.implied_value_usd, growth_pct: r.model.growth_pct,
+    growth_factor: r.model.growth_factor, patience_factor: r.model.patience_factor,
+    breadth_factor: r.model.breadth_factor, rarity_factor: r.model.rarity_factor,
+    watchlisted: watch.has(r.slug), above_floor: r.tvl_usd >= snapshot.floor_usd,
   }));
   const medianTvl = [...snapshot.protocols].map((p) => p.tvl_usd).sort((a, b) => a - b)[Math.floor(snapshot.protocols.length / 2)] ?? 0;
+  const watchlistCovered = rows.filter((r) => r.watchlisted).length;
   const radar: RadarData = {
     as_of: snapshot.as_of, source: snapshot.source, floor_usd: snapshot.floor_usd,
     version: VERSION, model: c, rows, live: liveRows(snapshot, c),
-    watchlist_size: snapshot.watchlist.length, board_size: board.length,
+    watchlist_size: snapshot.watchlist.length, watchlist_covered: watchlistCovered,
+    above_floor_extra: rows.filter((r) => !r.watchlisted && r.above_floor).length,
+    board_size: board.length,
     early_size: rows.filter((r) => !r.watchlisted).length,
     category_count: new Set(snapshot.protocols.map((p) => p.category ?? 'Uncategorised')).size,
     top_growth: Math.max(...rows.map((r) => number(r.change_7d, 0))),
