@@ -1,17 +1,18 @@
-/* Token Radar's plain theme. The five palette values, two radii and two families are the whole style;
-   everything else is spacing, a hairline and a type step. */
+/* Radar-2 visual system: deep ink, warm paper, signal green, editorial serif headings. */
 :root {
-  --canvas: #f2f5f3;
-  --surface: #ffffff;
-  --ink: #16211c;
-  --muted: #5f6f67;
-  --border: #d8e2dc;
-  --accent: #0f7a5a;
-  --negative: #b23b2e;
-  --radius-control: 8px;
-  --radius-panel: 14px;
-  --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-num: ui-monospace, "SF Mono", Menlo, monospace;
+  --canvas: #eef0e9;
+  --surface: #fbfcf7;
+  --ink: #13231f;
+  --muted: #64736a;
+  --border: #cdd7cb;
+  --accent: #c1e847;
+  --accent-ink: #1d2c17;
+  --negative: #bd5845;
+  --radius-control: 4px;
+  --radius-panel: 10px;
+  --font-body: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+  --font-num: "IBM Plex Mono", "SF Mono", Menlo, monospace;
+  --font-display: Georgia, "Times New Roman", serif;
   --step-1: 4px;
   --step-2: 8px;
   --step-3: 12px;
@@ -136,4 +137,37 @@ tbody tr[data-selected="true"] { background: color-mix(in srgb, var(--accent) 8%
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}
+
+/* Radar-2 identity layer */
+h1, h2 { font-family: var(--font-display); }
+h1 { font-size: clamp(32px, 4vw, 52px); font-weight: 500; letter-spacing: -0.035em; }
+h2 { font-size: 24px; font-weight: 500; }
+.brand .mark { width: 18px; height: 18px; border-radius: 2px; background: var(--accent); box-shadow: 5px 5px 0 var(--ink); margin-right: 4px; }
+.brand-name { color: var(--ink); letter-spacing: .12em; font-weight: 700; text-transform: uppercase; }
+.top { border-bottom: 2px solid var(--ink); }
+.top-meta span:last-child { background: var(--ink); color: var(--accent); padding: 3px 8px; border-radius: 3px; }
+.lede { padding-top: 40px; padding-bottom: 32px; }
+.facts { border-left: 2px solid var(--accent); }
+.fact b { color: var(--ink); }
+.controls { border-top: 1px solid var(--ink); }
+.tabs button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.panel { border-color: var(--border); box-shadow: 0 8px 24px rgba(19,35,31,.045); }
+th { background: #e7ebe1; color: #435248; }
+tbody tr:nth-child(even) { background: rgba(231,235,225,.35); }
+tbody tr:hover { background: rgba(193,232,71,.16); }
+tbody tr[data-selected="true"] { background: rgba(193,232,71,.28); }
+.bar i { background: var(--accent); border-right: 2px solid var(--ink); }
+.status::before { background: var(--accent); box-shadow: 0 0 0 2px var(--ink); }
+.model { border-top: 3px solid var(--accent); }
+.formula { padding: 14px 16px; background: var(--ink); color: var(--accent); border-radius: 6px; }
+.button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.detail { border-left: 3px solid var(--accent); box-shadow: -16px 0 40px rgba(19,35,31,.08); }
+.detail-section { border-top: 1px solid var(--border); padding-top: 18px; }
+.detail-section h3 { font-family: var(--font-display); font-size: 19px; font-weight: 500; }
+.steps li::marker { color: #607821; font-family: var(--font-num); font-weight: 700; }
+.cost { color: #52634f; }
+@media (max-width: 720px) {
+  .lede { grid-template-columns: 1fr; gap: 20px; }
+  .facts { border-left: 0; border-top: 2px solid var(--accent); padding: 14px 0 0; }
 }
